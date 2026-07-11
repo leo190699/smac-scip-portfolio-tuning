@@ -1,0 +1,71 @@
+{
+  "study": "SMAC3 tuning of SCIP for cardinality-constrained index tracking",
+  "objective": "minimize x^T Q x + q^T x",
+  "scales": [
+    {
+      "n_assets": 30,
+      "cardinality": 5,
+      "time_budget_s": 120.0,
+      "reference_kind": "proven_optimal"
+    },
+    {
+      "n_assets": 50,
+      "cardinality": 10,
+      "time_budget_s": 180.0,
+      "reference_kind": "best_known_gurobi_incumbent"
+    },
+    {
+      "n_assets": 100,
+      "cardinality": 15,
+      "time_budget_s": 300.0,
+      "reference_kind": "best_known_gurobi_incumbent"
+    },
+    {
+      "n_assets": 250,
+      "cardinality": 20,
+      "time_budget_s": 600.0,
+      "reference_kind": "best_known_gurobi_incumbent"
+    }
+  ],
+  "software_environment": {
+    "python": "3.11.11",
+    "numpy": "2.4.6",
+    "pandas": "2.3.2",
+    "cvxpy": "1.7.2",
+    "smac": "2.4.0",
+    "ConfigSpace": "1.2.0",
+    "PySCIPOpt": "6.2.1",
+    "Gurobi": "12.0.2",
+    "matplotlib": "3.10.6",
+    "openpyxl": "3.1.5"
+  },
+  "data": {
+    "workbook": "SP500.xlsx (not redistributed)",
+    "sheets": [
+      "AssetPrices",
+      "IndexPrices"
+    ],
+    "price_observations": 783,
+    "return_observations": 782,
+    "date_range": [
+      "2009-01-01",
+      "2023-12-28"
+    ],
+    "available_asset_columns": 428
+  },
+  "champion_source_trials": [
+    {
+      "n_assets": 50,
+      "source_trial": 27
+    },
+    {
+      "n_assets": 100,
+      "source_trial": 23
+    },
+    {
+      "n_assets": 250,
+      "source_trial": 14
+    }
+  ],
+  "scope_note": "The publication reports only the convex quadratic MIQP formulation."
+}

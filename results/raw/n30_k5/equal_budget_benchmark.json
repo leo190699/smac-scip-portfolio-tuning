@@ -1,0 +1,31 @@
+{
+  "source": "Final n=30, K=5 head-to-head notebook output recorded during the study",
+  "reference_kind": "proven_optimal",
+  "time_budget_s": 120.0,
+  "rows": [
+    {
+      "solver": "Gurobi",
+      "status": "optimal",
+      "solve_time_s": 0.906548792,
+      "objective": -0.0004535318043,
+      "active_assets": 5,
+      "constraints_ok": true
+    },
+    {
+      "solver": "MOSEK",
+      "status": "optimal",
+      "solve_time_s": 9.966185625,
+      "objective": -0.0004535317192,
+      "active_assets": 5,
+      "constraints_ok": true
+    },
+    {
+      "solver": "SCIP (SMAC)",
+      "status": "optimal",
+      "solve_time_s": 79.71304088,
+      "objective": -0.0004535310102,
+      "active_assets": 5,
+      "constraints_ok": true
+    }
+  ]
+}

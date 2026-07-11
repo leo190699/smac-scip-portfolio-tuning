@@ -1,0 +1,61 @@
+{
+  "reference_objective": -0.0005149470503142,
+  "champion_source_trial": 3,
+  "champion_params": {
+    "branching/preferbinary": false,
+    "branching/scorefac": 0.3421190595254,
+    "branching/scorefunc": "p",
+    "heuristics/actconsdiving/freq": 2,
+    "heuristics/adaptivediving/freq": 41,
+    "heuristics/rins/freq": 10,
+    "heuristics/rounding/freq": 6,
+    "heuristics/shifting/freq": 11,
+    "heuristics/veclendiving/freq": 9,
+    "nodeselection/dfs/stdpriority": -917642,
+    "numerics/feastol": 5.9785773e-06,
+    "presolving/donotaggr": false,
+    "presolving/maxrounds": 4,
+    "separating/clique/freq": 23,
+    "separating/gomory/maxrounds": 16,
+    "separating/maxrounds": 13,
+    "separating/maxroundsroot": 20
+  },
+  "summary": [
+    {
+      "source_trial": 3,
+      "runs": 3,
+      "optimal_rate": 0.0,
+      "feasible_rate": 1.0,
+      "mean_time_s": 600.5183462916175,
+      "best_objective": -0.0005127015912622,
+      "mean_objective": -0.0005119874942611,
+      "worst_objective": -0.0005112305768455,
+      "mean_relative_shortfall": 0.0057473016910751,
+      "worst_relative_shortfall": 0.0072171953726249
+    },
+    {
+      "source_trial": 2,
+      "runs": 3,
+      "optimal_rate": 0.0,
+      "feasible_rate": 1.0,
+      "mean_time_s": 553.6969527917294,
+      "best_objective": -0.0005120174806054,
+      "mean_objective": -0.0005113265808232001,
+      "worst_objective": -0.0005106501953265,
+      "mean_relative_shortfall": 0.007030760713599334,
+      "worst_relative_shortfall": 0.008344265657958
+    },
+    {
+      "source_trial": 22,
+      "runs": 3,
+      "optimal_rate": 0.0,
+      "feasible_rate": 1.0,
+      "mean_time_s": 600.4460317776926,
+      "best_objective": -0.0005093239290207,
+      "mean_objective": -0.0005090045190102333,
+      "worst_objective": -0.0005083906168048,
+      "mean_relative_shortfall": 0.011540082228412267,
+      "worst_relative_shortfall": 0.0127322479181287
+    }
+  ]
+}

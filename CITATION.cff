@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the software and accompanying report."
+title: "SMAC3-Tuned SCIP for Cardinality-Constrained Index Tracking"
+type: software
+version: 1.0.0
+date-released: 2026-07-11
+authors:
+  - family-names: Linkamto
+    given-names: Leo
+license: MIT
+keywords:
+  - algorithm configuration
+  - cardinality-constrained portfolio
+  - index tracking
+  - mixed-integer quadratic programming
+  - SCIP
+  - SMAC3

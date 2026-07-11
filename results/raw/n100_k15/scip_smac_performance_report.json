@@ -1,0 +1,151 @@
+{
+  "problem": {
+    "n": 100,
+    "K": 15
+  },
+  "search": {
+    "n_trials_budget": 30,
+    "trial_time_limit_s": 60.0,
+    "seed": 42,
+    "penalty": 1000000.0
+  },
+  "reference": {
+    "solver": "Gurobi",
+    "objective": -0.0005090584925140448,
+    "kind": "feasible_commercial_incumbent",
+    "candidates": [
+      {
+        "solver": "Gurobi",
+        "status": "user_limit",
+        "objective": -0.0005090584925140448,
+        "constraints_ok": true,
+        "exception": null
+      },
+      {
+        "solver": "Mosek",
+        "status": "optimal_inaccurate",
+        "objective": -0.0005041605927189284,
+        "constraints_ok": true,
+        "exception": null
+      }
+    ]
+  },
+  "trials_completed": 30,
+  "trials_strictly_accepted": 0,
+  "trials_scored": 30,
+  "best_strict_time_s": null,
+  "best_smoke_score": 60.40513755953946,
+  "incumbent": {
+    "branching/preferbinary": 1.0,
+    "branching/scorefac": 0.0864357636545,
+    "branching/scorefunc": "q",
+    "heuristics/actconsdiving/freq": 5,
+    "heuristics/adaptivediving/freq": -1,
+    "heuristics/rins/freq": 46,
+    "heuristics/rounding/freq": 47,
+    "heuristics/shifting/freq": 5,
+    "heuristics/veclendiving/freq": 22,
+    "nodeselection/dfs/stdpriority": -144650,
+    "numerics/feastol": 1.3447351e-06,
+    "presolving/donotaggr": 0.0,
+    "presolving/maxrounds": 2,
+    "separating/clique/freq": 11,
+    "separating/gomory/maxrounds": 0,
+    "separating/maxrounds": 0,
+    "separating/maxroundsroot": 50
+  },
+  "best_scip_params": {
+    "branching/preferbinary": true,
+    "branching/scorefac": 0.0864357636545,
+    "branching/scorefunc": "q",
+    "heuristics/actconsdiving/freq": 5,
+    "heuristics/adaptivediving/freq": -1,
+    "heuristics/rins/freq": 46,
+    "heuristics/rounding/freq": 47,
+    "heuristics/shifting/freq": 5,
+    "heuristics/veclendiving/freq": 22,
+    "nodeselection/dfs/stdpriority": -144650,
+    "numerics/feastol": 1.3447351e-06,
+    "presolving/donotaggr": false,
+    "presolving/maxrounds": 2,
+    "separating/clique/freq": 11,
+    "separating/gomory/maxrounds": 0,
+    "separating/maxrounds": 0,
+    "separating/maxroundsroot": 50,
+    "limits/time": 300.0
+  },
+  "top_scip_configurations": [
+    {
+      "rank": 1,
+      "smac_cost": 60.40513755953946,
+      "trial": 23,
+      "params": {
+        "branching/preferbinary": true,
+        "branching/scorefac": 0.0864357636545,
+        "branching/scorefunc": "q",
+        "heuristics/actconsdiving/freq": 5,
+        "heuristics/adaptivediving/freq": -1,
+        "heuristics/rins/freq": 46,
+        "heuristics/rounding/freq": 47,
+        "heuristics/shifting/freq": 5,
+        "heuristics/veclendiving/freq": 22,
+        "nodeselection/dfs/stdpriority": -144650,
+        "numerics/feastol": 1.3447351e-06,
+        "presolving/donotaggr": false,
+        "presolving/maxrounds": 2,
+        "separating/clique/freq": 11,
+        "separating/gomory/maxrounds": 0,
+        "separating/maxrounds": 0,
+        "separating/maxroundsroot": 50
+      }
+    },
+    {
+      "rank": 2,
+      "smac_cost": 60.438781249835166,
+      "trial": 6,
+      "params": {
+        "branching/preferbinary": false,
+        "branching/scorefac": 0.4993820414803,
+        "branching/scorefunc": "q",
+        "heuristics/actconsdiving/freq": 5,
+        "heuristics/adaptivediving/freq": 2,
+        "heuristics/rins/freq": 47,
+        "heuristics/rounding/freq": 47,
+        "heuristics/shifting/freq": 2,
+        "heuristics/veclendiving/freq": 17,
+        "nodeselection/dfs/stdpriority": -173868,
+        "numerics/feastol": 1.2568965e-06,
+        "presolving/donotaggr": true,
+        "presolving/maxrounds": 0,
+        "separating/clique/freq": 2,
+        "separating/gomory/maxrounds": 4,
+        "separating/maxrounds": 0,
+        "separating/maxroundsroot": 50
+      }
+    },
+    {
+      "rank": 3,
+      "smac_cost": 60.48698146499769,
+      "trial": 29,
+      "params": {
+        "branching/preferbinary": true,
+        "branching/scorefac": 0.0702660988956,
+        "branching/scorefunc": "s",
+        "heuristics/actconsdiving/freq": 5,
+        "heuristics/adaptivediving/freq": -1,
+        "heuristics/rins/freq": 49,
+        "heuristics/rounding/freq": 49,
+        "heuristics/shifting/freq": 7,
+        "heuristics/veclendiving/freq": 16,
+        "nodeselection/dfs/stdpriority": 24741,
+        "numerics/feastol": 1.0830613e-06,
+        "presolving/donotaggr": true,
+        "presolving/maxrounds": 0,
+        "separating/clique/freq": 22,
+        "separating/gomory/maxrounds": 18,
+        "separating/maxrounds": 12,
+        "separating/maxroundsroot": 50
+      }
+    }
+  ]
+}

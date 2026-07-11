@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+\definecolor{scipteal}{HTML}{087E8B}
+\definecolor{mosekamber}{HTML}{D98C10}
+\definecolor{ink}{HTML}{30343B}
+\hypersetup{colorlinks=true,linkcolor=scipteal,citecolor=scipteal,urlcolor=scipteal}
+\sisetup{round-mode=places,round-precision=4,detect-all}
+\graphicspath{{../figures/}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{SMAC3-Tuned SCIP for Index Tracking}
+\rhead{\thepage}
+\setlength{\headheight}{14pt}
+
+\title{\textbf{Automated Configuration of SCIP for\\Cardinality-Constrained Index Tracking}}
+\author{Leo Linkamto}
+\date{11 July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study automated algorithm configuration for a convex mixed-integer quadratic program (MIQP) arising in cardinality-constrained index tracking. The model minimizes a constant-free tracking-error variance subject to full investment, long-only positions, and an exact binary selection cardinality. We expose 17 SCIP parameters to SMAC3 and evaluate configurations at four scales, from 30 assets and cardinality 5 to 250 assets and cardinality 20. Finalists are re-evaluated over three SCIP random seeds and compared with Gurobi and MOSEK under matched solver budgets. Gurobi returns the best incumbent at every larger scale and proves optimality on the 30-asset case. At 50, 100, and 250 assets, tuned SCIP's median-seed incumbent shortfalls relative to Gurobi are \SI{0.1672}{\percent}, \SI{0.3522}{\percent}, and \SI{0.4956}{\percent}, compared with MOSEK shortfalls of \SI{0.2341}{\percent}, \SI{0.9621}{\percent}, and \SI{0.9465}{\percent}. No solver proves global optimality at these larger scales, so the claims concern feasible incumbent quality rather than certification. The results show that systematic configuration materially improves SCIP's competitive position, while also identifying limitations in gap observability, tuning censoring, and single-instance generalization.
+\end{abstract}
+
+\section{Introduction}
+Index tracking seeks a portfolio whose returns remain close to a benchmark. A cardinality constraint makes the portfolio easier to operate and interpret, but introduces discrete selection decisions. The resulting optimization combines continuous portfolio weights with binary inclusion variables and is naturally represented as an MIQP.
+
+Modern branch-and-bound solvers expose hundreds or thousands of parameters. Their defaults must perform reasonably across broad problem classes; a structured application can benefit from a specialized configuration. Manual configuration is difficult because parameter effects interact, evaluation is expensive, and the best setting can vary with instance size. Sequential model-based algorithm configuration addresses this problem by learning a surrogate over observed configurations and allocating evaluations adaptively \citep{hutter2011smbo,lindauer2022smac3}.
+
+This work asks three questions:
+\begin{enumerate}[leftmargin=*]
+  \item Can SMAC3 identify SCIP configurations that improve feasible solution quality under a fixed time budget?
+  \item How does tuned SCIP compare with Gurobi and MOSEK on the same quadratic portfolio model?
+  \item Are selected configurations stable across SCIP random seeds and problem scales?
+\end{enumerate}
+
+The contribution is an auditable experimental workflow rather than a claim of solver dominance. Raw JSON and CSV artifacts, consolidated tables, code, and an English notebook are published together. Every larger-scale comparison is explicitly labeled as an incumbent comparison because optimality was not proved.
+
+\section{Related Work}
+Mean--variance portfolio optimization originates with \citet{markowitz1952}. Cardinality restrictions convert an otherwise continuous convex problem into a mixed-integer problem and are widely studied in portfolio selection and sparse tracking \citep{bienstock1996cardinality,bertsimas2009algorithm}. The present formulation is particularly convenient because the tracking-error objective has a positive semidefinite Hessian.
+
+SCIP is a general framework for mixed-integer programming and constraint integer programming \citep{bestuzheva2023scip}. CVXPY provides a solver-independent modeling layer and disciplined convex programming checks \citep{diamond2016cvxpy}. SMAC3 implements Bayesian optimization and racing mechanisms for algorithm configuration \citep{lindauer2022smac3}. Our study combines these components: CVXPY defines one common MIQP, SCIP receives the candidate parameterization, and commercial solvers provide quality references.
+
+\section{Quadratic Tracking Model}
+Let $R\in\mathbb{R}^{T\times n}$ denote asset returns and $r_b\in\mathbb{R}^{T}$ the benchmark return. For weights $x\in\mathbb{R}^n$, the tracking return is $Rx-r_b$. Expanding its sample variance gives
+\begin{align}
+\operatorname{Var}(Rx-r_b)
+  &= x^\top\operatorname{Cov}(R)x
+     -2\operatorname{Cov}(R,r_b)^\top x
+     +\operatorname{Var}(r_b)\\
+  &=x^\top Qx+q^\top x+c,
+\end{align}
+where
+\begin{equation}
+Q=\operatorname{Cov}(R),\qquad q=-2\operatorname{Cov}(R,r_b),\qquad
+c=\operatorname{Var}(r_b).
+\end{equation}
+The constant $c$ has no effect on the optimizer and is omitted from every solver objective. Since covariance matrices are positive semidefinite, $Q\succeq0$ and the continuous quadratic objective is convex.
+
+Introduce binary variables $y_i$ indicating whether instrument $i$ is selected. The model is
+\begin{align}
+\min_{x,y}\quad &x^\top Qx+q^\top x \label{eq:objective}\\
+\text{s.t.}\quad
+&\sum_{i=1}^{n}x_i=1,\label{eq:budget}\\
+&0\le x_i\le y_i &&i=1,\ldots,n,\label{eq:linking}\\
+&\sum_{i=1}^{n}y_i=K,\label{eq:cardinality}\\
+&y_i\in\{0,1\} &&i=1,\ldots,n.\label{eq:binary}
+\end{align}
+Equation~\eqref{eq:budget} enforces full investment and Eq.~\eqref{eq:linking} disables unselected assets. Equation~\eqref{eq:cardinality} selects exactly $K$ binary variables. Because no strictly positive lower bound is imposed on selected weights, the number of numerically active weights may be at most $K$ even when exactly $K$ binaries are one.
+
+Every objective reported in this paper is recomputed from the returned $x$ using Eq.~\eqref{eq:objective}; it is not taken solely from a solver's formatted output. Feasibility checks cover the budget equality, non-negativity, linking constraints, binary selection count, and active-position count.
+
+\section{Data and Instances}
+The source workbook contains two sheets: \texttt{AssetPrices} and \texttt{IndexPrices}. It provides 783 weekly prices from 1 January 2009 through 28 December 2023 and 428 asset columns. Simple returns are computed by percentage change, rows containing missing values are removed, and the asset and benchmark dates are intersected. The first $n$ asset columns define each nested scale.
+
+\begin{table}[ht]
+\centering
+\caption{Experimental scales and final comparison budgets.}
+\label{tab:instances}
+\begin{tabular}{rrrrl}
+\toprule
+Assets $n$ & Cardinality $K$ & SMAC trials & Trial limit (s) & Final budget (s)\\
+\midrule
+30  & 5  & 40 & 20  & 120\\
+50  & 10 & 40 & 30  & 180\\
+100 & 15 & 30 & 60  & 300\\
+250 & 20 & 25 & 120 & 600\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The workbook is not redistributed because its publication rights were not documented. The repository instead publishes its schema, observed dimensions, and all derived experiment artifacts.
+
+\section{Automated SCIP Configuration}
+\subsection{Search space}
+The search space contains 17 SCIP parameters, grouped by solver mechanism:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Branching:} binary preference, score factor, and score function.
+  \item \textbf{Primal heuristics:} frequencies for actconsdiving, adaptivediving, RINS, rounding, shifting, and vector-length diving.
+  \item \textbf{Presolving:} aggregation prohibition and maximum rounds.
+  \item \textbf{Separation:} total root rounds, total rounds, clique frequency, and Gomory rounds.
+  \item \textbf{Numerics and node selection:} feasibility tolerance and DFS standard priority.
+\end{itemize}
+The subset is intentionally smaller than SCIP's full parameter surface. It covers mechanisms likely to alter incumbent discovery and tree progress while keeping the configuration problem tractable.
+
+\subsection{Target cost}
+For a solver configuration $\theta$, let $f(\theta)$ be the recomputed feasible objective, $f_{\mathrm{ref}}$ the commercial reference incumbent, $t(\theta)$ the measured solve time, and $T$ the SCIP trial limit. The non-negative relative shortfall is
+\begin{equation}
+\delta(\theta)=\frac{\max\{0,f(\theta)-f_{\mathrm{ref}}\}}
+                         {\max\{|f_{\mathrm{ref}}|,10^{-12}\}}.
+\end{equation}
+Feasible configurations within the accounting allowance receive
+\begin{equation}
+C(\theta)=100\delta(\theta)+0.01\min\{t(\theta)/T,1\}.
+\end{equation}
+Thus solution quality dominates and elapsed time only breaks close ties. Infeasible, invalid, or materially over-budget evaluations receive a cost of $10^6$. SCIP's own \texttt{limits/time} parameter enforces the solve cap. SMAC runs sequentially and does not launch notebook-defined objectives in subprocesses, avoiding serialization failures in interactive kernels.
+
+\subsection{Scaling and warm starts}
+The experiments proceed from 30 to 50, 100, and 250 assets. At later scales, the preceding scale's robust champion is included in the initial design. This is a configuration warm start, not a MIP incumbent warm start. SMAC may retain it or replace it after observing the new scale.
+
+\section{Validation Protocol}
+Tuning evaluations are noisy because randomized SCIP components can alter incumbent discovery. We therefore retain several unique finalists and evaluate each with random seeds 0, 1, and 2 under the final scale-specific budget. Finalist ranking prioritizes mean relative shortfall, then worst-seed shortfall. The representative SCIP row in the head-to-head benchmark is the median-seed run of the robust champion.
+
+Gurobi and MOSEK receive the same nominal final solver budget. Wall-clock measurements wrap the complete CVXPY \texttt{solve} call. Interface and post-solve overhead can make observed time slightly exceed the nominal solver limit, most visibly for MOSEK at 50 assets.
+
+At 30 assets, Gurobi and MOSEK report optimality and agree numerically. At larger scales, no solver proves global optimality within the final budget. The lowest observed objective is Gurobi's feasible incumbent and becomes the comparison baseline. Gurobi exposes a native dual bound and MIP gap through the CVXPY extra statistics. The executed CVXPY bridge does not expose analogous SCIP or MOSEK bounds, so missing gaps remain missing rather than being estimated.
+
+\section{Results}
+\subsection{Equal-budget comparison}
+Table~\ref{tab:benchmark} gives the principal comparison. Lower objectives are better. The shortfall columns use the Gurobi incumbent at the same scale as the denominator.
+
+\begin{table*}[ht]
+\centering
+\small
+\caption{Equal-budget objective comparison. An asterisk denotes a best known incumbent rather than a proven optimum.}
+\label{tab:benchmark}
+\begin{tabular}{rrlrlrr}
+\toprule
+$n$ & $K$ & Solver & Status & Time (s) & Objective & Shortfall (\%)\\
+\midrule
+30 & 5 & Gurobi & optimal & 0.91 & -0.0004535318043 & 0.0000\\
+30 & 5 & MOSEK & optimal & 9.97 & -0.0004535317192 & 0.0000\\
+30 & 5 & SCIP (SMAC) & optimal & 79.71 & -0.0004535310102 & 0.0002\\
+\midrule
+50 & 10 & Gurobi & user limit$^*$ & 180.42 & -0.0004948324352 & 0.0000\\
+50 & 10 & MOSEK & optimal inaccurate$^*$ & 190.22 & -0.0004936739170 & 0.2341\\
+50 & 10 & SCIP (SMAC)$^*$ & 180.12 & -0.0004940051422 & 0.1672\\
+\midrule
+100 & 15 & Gurobi & user limit$^*$ & 300.07 & -0.0005090584925 & 0.0000\\
+100 & 15 & MOSEK & optimal inaccurate$^*$ & 300.06 & -0.0005041605927 & 0.9621\\
+100 & 15 & SCIP (SMAC)$^*$ & 300.13 & -0.0005072658170 & 0.3522\\
+\midrule
+250 & 20 & Gurobi & user limit$^*$ & 600.12 & -0.0005149470503 & 0.0000\\
+250 & 20 & MOSEK & optimal inaccurate$^*$ & 600.17 & -0.0005100729478 & 0.9465\\
+250 & 20 & SCIP (SMAC)$^*$ & 600.38 & -0.0005123951946 & 0.4956\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{equal_budget_shortfall.pdf}
+\caption{Incumbent shortfall at the three scales where optimality is not proved. Tuned SCIP is closer to Gurobi's best known incumbent than MOSEK at every scale.}
+\label{fig:quality}
+\end{figure}
+
+Gurobi is unambiguously strongest on the small case: it proves optimality in under one second. SCIP reaches essentially the same objective but takes approximately 80 seconds. Tuning does not reverse the commercial solver advantage on this easy instance.
+
+At the larger scales, tuned SCIP improves relative to MOSEK. At $n=100$, SCIP reduces the shortfall from \SI{0.9621}{\percent} to \SI{0.3522}{\percent}; at $n=250$, it reduces the shortfall from \SI{0.9465}{\percent} to \SI{0.4956}{\percent}. This is evidence that the configured open-source solver can be competitive in feasible solution quality. It is not evidence that SCIP outperforms Gurobi or proves stronger bounds.
+
+\subsection{Seed robustness}
+\begin{table}[ht]
+\centering
+\caption{Three-seed robustness of the selected SCIP champions.}
+\label{tab:robustness}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Source trial & Feasible rate & Mean time (s) & Mean shortfall (\%) & Worst (\%)\\
+\midrule
+50  & 27 & 1.00 & 180.14 & 0.1988 & 0.3294\\
+100 & 23 & 1.00 & 300.10 & 0.3935 & 0.6360\\
+250 & 14 & 1.00 & 600.54 & 0.4644 & 0.5634\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{scip_seed_robustness.pdf}
+\caption{Mean and worst SCIP champion shortfall over random seeds 0, 1, and 2.}
+\label{fig:robustness}
+\end{figure}
+
+All nine champion validation runs are feasible. The mean shortfall remains below \SI{0.5}{\percent} at every scale, and the worst observed shortfall remains below \SI{0.7}{\percent}. The median seed used in Table~\ref{tab:benchmark} should nevertheless not be interpreted as a deterministic guarantee.
+
+\subsection{Tuning trajectory and full-scale censoring}
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{smac_tuning_progress.pdf}
+\caption{Observed trial shortfalls and running best values. Red points at $n=250$ were marked unscorable by the historical external accounting rule.}
+\label{fig:tuning}
+\end{figure*}
+
+At 50 and 100 assets, every completed tuning trial is scored. At 250 assets, however, the historical implementation used a \SI{0.25}{s} bookkeeping grace around a \SI{120}{s} SCIP limit. Many CVXPY calls completed at roughly 120.3--120.5 seconds and were assigned the crash cost despite returning feasible incumbents. Consequently only 4 of 25 trials influenced SMAC's model. This is a tuning-quality defect, not a failure of the final validation protocol.
+
+To audit the excluded region, trials 2, 3, and 22 were re-evaluated for three seeds under 600 seconds. Their mean shortfalls were \SI{0.7031}{\percent}, \SI{0.5747}{\percent}, and \SI{1.1540}{\percent}, respectively. None beats the original global champion, trial 14, whose mean shortfall is \SI{0.4644}{\percent}. The targeted re-score therefore changes neither the selected configuration nor the study conclusion. The revised publication code uses a larger accounting allowance and a direct fixed-budget quality cost.
+
+\subsection{Native optimality information}
+Gurobi's native gaps at 50, 100, and 250 assets are approximately \SI{2.697}{\percent}, \SI{2.341}{\percent}, and \SI{1.826}{\percent}. These nonzero gaps demonstrate why the Gurobi incumbents cannot be labeled globally optimal. Missing SCIP and MOSEK gap values arise from the modeling bridge and must not be read as zero gaps.
+
+\section{Discussion}
+Three findings are supported by the evidence. First, algorithm configuration matters: the SCIP parameter space contains configurations with materially different incumbent quality under the same short trial limit. Second, the strongest configuration changes by scale. The retained source trials are 27, 23, and 14 for the 50-, 100-, and 250-asset cases, respectively, and their parameter profiles differ substantially. Third, tuned SCIP becomes a plausible quality-oriented open-source alternative when commercial optimality is unavailable, but does not displace Gurobi in this benchmark.
+
+The comparison with MOSEK deserves care. CVXPY labels the returned solutions \texttt{optimal\_inaccurate}, yet no MOSEK gap is available in the recorded artifacts. Our ranking uses independently recomputed feasible objectives, not the label. The claim is therefore simply that the SCIP incumbent has a lower model objective under the reported budget.
+
+The negative objective values are not negative variances. Equation~\eqref{eq:objective} omits the positive constant $\operatorname{Var}(r_b)$. Adding that constant to every candidate restores the tracking-error variance without changing rankings or optimizers.
+
+\section{Threats to Validity}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Single data source.} All instances come from one workbook and use the first $n$ columns. Results may depend on asset ordering and market period.
+  \item \textbf{No held-out tuning instances.} A configuration is selected and validated on the same mathematical instance, although different random seeds are used. This measures solver robustness, not out-of-sample configuration generalization.
+  \item \textbf{Incomplete bound telemetry.} SCIP and MOSEK native gaps are absent. A direct PySCIPOpt implementation would expose primal and dual progress more reliably.
+  \item \textbf{Hardware metadata.} The historical artifacts retain software versions, seeds, time limits, and solver statistics, but do not record a complete hardware fingerprint. Wall-clock comparisons should therefore be reproduced on the target machine.
+  \item \textbf{Full-scale censoring.} The strict accounting threshold reduced the effective $n=250$ SMAC sample. The targeted audit supports the selected champion but cannot recover the learning opportunity of a complete 25-trial campaign.
+  \item \textbf{Commercial overhead.} Solver limits are native limits while observed time wraps CVXPY. Interface overhead can cause small budget deviations.
+\end{itemize}
+
+\section{Recommended Extensions}
+A stronger follow-up study should create rolling train and validation windows and several asset subsets per scale. SMAC should optimize aggregate rank or normalized primal integral across training instances. Configurations should then be frozen and evaluated on held-out windows. Direct PySCIPOpt callbacks should record the incumbent trajectory, dual bound, node count, and primal integral. Multiple independent SMAC seeds would quantify configurator uncertainty. Finally, configuration transfer should be compared with tuning from scratch to test whether smaller-scale champions accelerate larger-scale search.
+
+\section{Conclusion}
+SMAC3 successfully identifies SCIP configurations that improve fixed-budget incumbent quality for the cardinality-constrained quadratic tracking model. Tuned SCIP is consistently closer to Gurobi's best known incumbent than MOSEK at 50, 100, and 250 assets, and its retained champions remain feasible over three seeds. Gurobi remains the strongest solver in the study and is the only solver to provide the best incumbent at every scale and a proof on the small case. The publication therefore supports automated configuration as a practical method for strengthening SCIP, while maintaining a strict distinction between good feasible solutions and certified global optima.
+
+\section*{Reproducibility Statement}
+The repository contains the final notebook, reusable Python package, frozen raw artifacts, processed tables, figure-generation script, tests, and this LaTeX source. The source workbook and solver licenses are not redistributed. The recorded software environment uses Python 3.11.11, CVXPY 1.7.2, SMAC 2.4.0, ConfigSpace 1.2.0, PySCIPOpt 6.2.1, and Gurobi 12.0.2.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,71 @@
+{
+  "50": {
+    "cardinality": 10,
+    "source_trial": 27,
+    "parameters": {
+      "branching/preferbinary": false,
+      "branching/scorefac": 0.4993820414803,
+      "branching/scorefunc": "q",
+      "heuristics/actconsdiving/freq": 5,
+      "heuristics/adaptivediving/freq": 2,
+      "heuristics/rins/freq": 47,
+      "heuristics/rounding/freq": 47,
+      "heuristics/shifting/freq": 2,
+      "heuristics/veclendiving/freq": 17,
+      "nodeselection/dfs/stdpriority": -173868,
+      "numerics/feastol": 1.2568965e-06,
+      "presolving/donotaggr": true,
+      "presolving/maxrounds": 0,
+      "separating/clique/freq": 2,
+      "separating/gomory/maxrounds": 4,
+      "separating/maxrounds": 0,
+      "separating/maxroundsroot": 50
+    }
+  },
+  "100": {
+    "cardinality": 15,
+    "source_trial": 23,
+    "parameters": {
+      "branching/preferbinary": true,
+      "branching/scorefac": 0.0864357636545,
+      "branching/scorefunc": "q",
+      "heuristics/actconsdiving/freq": 5,
+      "heuristics/adaptivediving/freq": -1,
+      "heuristics/rins/freq": 46,
+      "heuristics/rounding/freq": 47,
+      "heuristics/shifting/freq": 5,
+      "heuristics/veclendiving/freq": 22,
+      "nodeselection/dfs/stdpriority": -144650,
+      "numerics/feastol": 1.3447351e-06,
+      "presolving/donotaggr": false,
+      "presolving/maxrounds": 2,
+      "separating/clique/freq": 11,
+      "separating/gomory/maxrounds": 0,
+      "separating/maxrounds": 0,
+      "separating/maxroundsroot": 50
+    }
+  },
+  "250": {
+    "cardinality": 20,
+    "source_trial": 14,
+    "parameters": {
+      "branching/preferbinary": true,
+      "branching/scorefac": 0.2090134434442,
+      "branching/scorefunc": "p",
+      "heuristics/actconsdiving/freq": 15,
+      "heuristics/adaptivediving/freq": 10,
+      "heuristics/rins/freq": 7,
+      "heuristics/rounding/freq": 12,
+      "heuristics/shifting/freq": 43,
+      "heuristics/veclendiving/freq": 33,
+      "nodeselection/dfs/stdpriority": -698909,
+      "numerics/feastol": 4.9512321e-06,
+      "presolving/donotaggr": false,
+      "presolving/maxrounds": 13,
+      "separating/clique/freq": 7,
+      "separating/gomory/maxrounds": 10,
+      "separating/maxrounds": 5,
+      "separating/maxroundsroot": 25
+    }
+  }
+}

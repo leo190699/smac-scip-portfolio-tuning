@@ -1,0 +1,19 @@
+name: smac-scip-portfolio
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy=2.4
+  - pandas=2.3
+  - scipy
+  - matplotlib=3.10
+  - openpyxl=3.1
+  - cvxpy=1.7
+  - pyscipopt=6.2
+  - pip
+  - pip:
+      - smac==2.4.0
+      - ConfigSpace==1.2.0
+      - jupyterlab
+      - nbformat
+      - pytest

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "investsuite-smac"
+version = "1.0.0"
+description = "SMAC3 tuning of SCIP for cardinality-constrained index tracking"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Leo Linkamto"}]
+dependencies = [
+  "cvxpy>=1.7,<2",
+  "numpy>=2,<3",
+  "pandas>=2.2,<3",
+  "scipy>=1.14,<2",
+  "openpyxl>=3.1,<4",
+  "matplotlib>=3.9,<4",
+]
+
+[project.optional-dependencies]
+tuning = ["smac>=2.4,<3", "ConfigSpace>=1.2,<2", "pyscipopt>=6.0,<7"]
+notebook = ["jupyterlab>=4,<5", "nbformat>=5,<6"]
+test = ["pytest>=8,<9"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,4 @@
+solver,status,solve_time_s,objective_xQx_plus_qx,best_bound_native,mip_gap_native,node_count,active_assets,binary_selected,cardinality_respected,constraints_ok,expected_return,portfolio_variance
+Gurobi equal budget,user_limit,300.06627304200083,-0.0005090584925140448,-0.0005209743975925087,0.023407732615590128,3633683.0,15,15,True,True,0.003187664766006537,0.0005391608128504992
+Mosek equal budget,optimal_inaccurate,300.0584150000941,-0.0005041605927189284,,,,15,15,True,True,0.0033655851270615006,0.0005531002961759472
+SCIP champion (median seed),optimal_inaccurate,300.13332945806906,-0.0005072658169605897,,,,15,15,True,True,0.003144524253806551,0.0005321917509512917

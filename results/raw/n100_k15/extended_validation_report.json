@@ -1,0 +1,78 @@
+{
+  "reference": {
+    "solver": "Gurobi",
+    "status": "user_limit",
+    "objective": -0.0005090584925140448,
+    "solve_time_s": 300.1050281249918,
+    "best_bound_native": -0.0005209797057353973,
+    "mip_gap_native": 0.023418159988802877,
+    "configured_long_gurobi_limit_s": 600.0
+  },
+  "champion_rank": 1,
+  "champion_params": {
+    "branching/preferbinary": true,
+    "branching/scorefac": 0.0864357636545,
+    "branching/scorefunc": "q",
+    "heuristics/actconsdiving/freq": 5,
+    "heuristics/adaptivediving/freq": -1,
+    "heuristics/rins/freq": 46,
+    "heuristics/rounding/freq": 47,
+    "heuristics/shifting/freq": 5,
+    "heuristics/veclendiving/freq": 22,
+    "nodeselection/dfs/stdpriority": -144650,
+    "numerics/feastol": 1.3447351e-06,
+    "presolving/donotaggr": false,
+    "presolving/maxrounds": 2,
+    "separating/clique/freq": 11,
+    "separating/gomory/maxrounds": 0,
+    "separating/maxrounds": 0,
+    "separating/maxroundsroot": 50
+  },
+  "finalist_summary": [
+    {
+      "rank": 1,
+      "source_trial": 23,
+      "runs": 3,
+      "optimal_rate": 0.0,
+      "feasible_rate": 1.0,
+      "mean_time_s": 300.09561544466607,
+      "best_objective": -0.0005080795739860185,
+      "mean_objective": -0.0005070553764077828,
+      "worst_objective": -0.0005058207382767402,
+      "mean_relative_shortfall": 0.003934942910724022,
+      "worst_relative_shortfall": 0.006360279388159382,
+      "mean_mip_gap": NaN,
+      "params": "{\"branching/preferbinary\": true, \"branching/scorefac\": 0.0864357636545, \"branching/scorefunc\": \"q\", \"heuristics/actconsdiving/freq\": 5, \"heuristics/adaptivediving/freq\": -1, \"heuristics/rins/freq\": 46, \"heuristics/rounding/freq\": 47, \"heuristics/shifting/freq\": 5, \"heuristics/veclendiving/freq\": 22, \"nodeselection/dfs/stdpriority\": -144650, \"numerics/feastol\": 1.3447351e-06, \"presolving/donotaggr\": false, \"presolving/maxrounds\": 2, \"separating/clique/freq\": 11, \"separating/gomory/maxrounds\": 0, \"separating/maxrounds\": 0, \"separating/maxroundsroot\": 50}"
+    },
+    {
+      "rank": 3,
+      "source_trial": 29,
+      "runs": 3,
+      "optimal_rate": 0.0,
+      "feasible_rate": 1.0,
+      "mean_time_s": 300.0745881110197,
+      "best_objective": -0.0005075512534579282,
+      "mean_objective": -0.0005065851718154011,
+      "worst_objective": -0.0005047541381856062,
+      "mean_relative_shortfall": 0.004858617889722077,
+      "worst_relative_shortfall": 0.008455520125361233,
+      "mean_mip_gap": NaN,
+      "params": "{\"branching/preferbinary\": true, \"branching/scorefac\": 0.0702660988956, \"branching/scorefunc\": \"s\", \"heuristics/actconsdiving/freq\": 5, \"heuristics/adaptivediving/freq\": -1, \"heuristics/rins/freq\": 49, \"heuristics/rounding/freq\": 49, \"heuristics/shifting/freq\": 7, \"heuristics/veclendiving/freq\": 16, \"nodeselection/dfs/stdpriority\": 24741, \"numerics/feastol\": 1.0830613e-06, \"presolving/donotaggr\": true, \"presolving/maxrounds\": 0, \"separating/clique/freq\": 22, \"separating/gomory/maxrounds\": 18, \"separating/maxrounds\": 12, \"separating/maxroundsroot\": 50}"
+    },
+    {
+      "rank": 2,
+      "source_trial": 6,
+      "runs": 3,
+      "optimal_rate": 0.0,
+      "feasible_rate": 1.0,
+      "mean_time_s": 300.1763363612893,
+      "best_objective": -0.0005074104353230346,
+      "mean_objective": -0.0005061362067343969,
+      "worst_objective": -0.000504344925891988,
+      "mean_relative_shortfall": 0.005740569743205557,
+      "worst_relative_shortfall": 0.009259381174014664,
+      "mean_mip_gap": NaN,
+      "params": "{\"branching/preferbinary\": false, \"branching/scorefac\": 0.4993820414803, \"branching/scorefunc\": \"q\", \"heuristics/actconsdiving/freq\": 5, \"heuristics/adaptivediving/freq\": 2, \"heuristics/rins/freq\": 47, \"heuristics/rounding/freq\": 47, \"heuristics/shifting/freq\": 2, \"heuristics/veclendiving/freq\": 17, \"nodeselection/dfs/stdpriority\": -173868, \"numerics/feastol\": 1.2568965e-06, \"presolving/donotaggr\": true, \"presolving/maxrounds\": 0, \"separating/clique/freq\": 2, \"separating/gomory/maxrounds\": 4, \"separating/maxrounds\": 0, \"separating/maxroundsroot\": 50}"
+    }
+  ]
+}

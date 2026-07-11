@@ -1,0 +1,77 @@
+{
+  "problem": {
+    "n": 30,
+    "K": 5
+  },
+  "search": {
+    "n_trials_budget": 40,
+    "trial_time_limit_s": 20.0,
+    "seed": 42,
+    "penalty": 1000000.0
+  },
+  "reference": {
+    "solver": "Gurobi",
+    "objective": -0.0004535318042896395,
+    "kind": "proven_optimal",
+    "candidates": [
+      {
+        "solver": "Gurobi",
+        "status": "optimal",
+        "objective": -0.0004535318042896395,
+        "constraints_ok": true,
+        "exception": null
+      },
+      {
+        "solver": "Mosek",
+        "status": "optimal",
+        "objective": -0.0004535317192179859,
+        "constraints_ok": true,
+        "exception": null
+      }
+    ]
+  },
+  "trials_completed": 40,
+  "trials_strictly_accepted": 0,
+  "trials_scored": 40,
+  "best_strict_time_s": null,
+  "best_smoke_score": 20.0169040964336,
+  "incumbent": {
+    "branching/preferbinary": 1.0,
+    "branching/scorefac": 0.016354552702,
+    "branching/scorefunc": "q",
+    "heuristics/actconsdiving/freq": 42,
+    "heuristics/adaptivediving/freq": 3,
+    "heuristics/rins/freq": 32,
+    "heuristics/rounding/freq": 35,
+    "heuristics/shifting/freq": 9,
+    "heuristics/veclendiving/freq": 19,
+    "nodeselection/dfs/stdpriority": -582000,
+    "numerics/feastol": 1.1207077e-06,
+    "presolving/donotaggr": 0.0,
+    "presolving/maxrounds": 22,
+    "separating/clique/freq": 11,
+    "separating/gomory/maxrounds": 1,
+    "separating/maxrounds": 6,
+    "separating/maxroundsroot": 47
+  },
+  "best_scip_params": {
+    "branching/preferbinary": true,
+    "branching/scorefac": 0.016354552702,
+    "branching/scorefunc": "q",
+    "heuristics/actconsdiving/freq": 42,
+    "heuristics/adaptivediving/freq": 3,
+    "heuristics/rins/freq": 32,
+    "heuristics/rounding/freq": 35,
+    "heuristics/shifting/freq": 9,
+    "heuristics/veclendiving/freq": 19,
+    "nodeselection/dfs/stdpriority": -582000,
+    "numerics/feastol": 1.1207077e-06,
+    "presolving/donotaggr": false,
+    "presolving/maxrounds": 22,
+    "separating/clique/freq": 11,
+    "separating/gomory/maxrounds": 1,
+    "separating/maxrounds": 6,
+    "separating/maxroundsroot": 47,
+    "limits/time": 120.0
+  }
+}
