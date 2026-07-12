@@ -5,8 +5,8 @@ type: software
 version: 1.0.0
 date-released: 2026-07-11
 authors:
-  - family-names: Linkamto
-    given-names: Leo
+  - family-names: Leolin
+    given-names: Kamto
 license: MIT
 keywords:
   - algorithm configuration
