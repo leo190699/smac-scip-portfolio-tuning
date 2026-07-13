@@ -11,7 +11,7 @@ notebook:
 	python scripts/build_notebook.py
 
 paper:
-	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+	cd paper && latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 clean:
 	cd paper && latexmk -C || true

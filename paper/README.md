@@ -1,17 +1,15 @@
 # Paper Build
 
-`main.tex` is the canonical research manuscript. Build it with:
+`main.tex` is the canonical research manuscript. It uses XeLaTeX, TeX Gyre
+Pagella for body text, TeX Gyre Heros for headings, and vector PDF figures.
+Build it with:
 
 ```bash
-latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 The GitHub Actions paper workflow runs this command in a TeX environment and uploads `main.pdf` as an artifact.
 
-`research_report.pdf` is a visually verified local preview generated from the same processed results because the development machine did not contain a TeX distribution. Rebuild it from the repository root with:
-
-```bash
-python scripts/build_report_preview.py
-```
-
-The preview is not a substitute for checking the CI-compiled LaTeX PDF before a formal release.
+The development machine does not contain a local TeX distribution, so the
+authoritative PDF is the `main.pdf` artifact produced by the workflow. Check
+that artifact before publishing a formal release.

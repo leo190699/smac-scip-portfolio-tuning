@@ -45,7 +45,7 @@ where `Q = Cov(R)` and `q = -2 Cov(R, r_b)`. Since `Q` is positive semidefinite,
 | [`results/raw`](results/raw) | Frozen CSV/JSON artifacts from the completed runs |
 | [`results/processed`](results/processed) | Consolidated publication tables and champion configurations |
 | [`figures`](figures) | Reproducible PNG and PDF figures |
-| [`paper`](paper) | LaTeX manuscript, bibliography, and rendered preview |
+| [`paper`](paper) | XeLaTeX manuscript, bibliography, and automated PDF build |
 | [`tests`](tests) | Fast tests that do not require commercial solver licenses |
 
 ## Quick Start
