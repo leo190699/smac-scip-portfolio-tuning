@@ -1,13 +1,19 @@
 # SMAC3-Tuned SCIP for Cardinality-Constrained Index Tracking
 
-[![Paper](https://img.shields.io/badge/paper-LaTeX-087E8B)](paper/main.tex)
+[![CI](https://github.com/leo190699/smac-scip-portfolio-tuning/actions/workflows/ci.yml/badge.svg)](https://github.com/leo190699/smac-scip-portfolio-tuning/actions/workflows/ci.yml)
+[![Build paper](https://github.com/leo190699/smac-scip-portfolio-tuning/actions/workflows/paper.yml/badge.svg)](https://github.com/leo190699/smac-scip-portfolio-tuning/actions/workflows/paper.yml)
+[![Paper source](https://img.shields.io/badge/paper-XeLaTeX-007C83)](paper/main.tex)
 [![License: MIT](https://img.shields.io/badge/license-MIT-30343B.svg)](LICENSE)
 
 This repository studies automated SCIP configuration for a convex mixed-integer quadratic index-tracking problem. SMAC3 tunes 17 branching, heuristic, presolving, separation, numerical, and node-selection parameters. The selected configurations are then compared with Gurobi and MOSEK under matched solver budgets.
 
 The main result is deliberately narrow: **Gurobi finds the best incumbent, while SMAC-tuned SCIP consistently produces a closer feasible incumbent than MOSEK at the three larger scales.** The larger instances are not solved to proven global optimality.
 
-![Equal-budget solution quality](figures/equal_budget_shortfall.png)
+<p align="center">
+  <img src="figures/equal_budget_shortfall.png" width="940" alt="Tuned SCIP closes part of the objective-quality gap between Gurobi and MOSEK at 50, 100, and 250 assets.">
+</p>
+
+At equal solver budgets, tuned SCIP reduces MOSEK's incumbent-quality gap by approximately **29%**, **63%**, and **48%** at 50, 100, and 250 assets. Gurobi remains the reference at 0%; this visualization does not imply that the larger-scale global optima are known.
 
 ## Results
 
@@ -20,7 +26,21 @@ The main result is deliberately narrow: **Gurobi finds the best incumbent, while
 
 At `n=30`, all solvers report optimality; SCIP matches the objective numerically but is slower. At `n>=50`, the Gurobi row is the best known feasible incumbent at the time limit, not a proven optimum. The full precision values and native diagnostics are in [`benchmark_summary.csv`](results/processed/benchmark_summary.csv).
 
-Three-seed validation of the retained SCIP champions gives mean shortfalls of 0.199%, 0.393%, and 0.464% at `n=50`, `n=100`, and `n=250`. All validation runs satisfy the model constraints.
+### Robustness across random seeds
+
+<p align="center">
+  <img src="figures/scip_seed_robustness.png" width="940" alt="Seed-level shortfalls and mean quality of the selected SCIP champions at each problem scale.">
+</p>
+
+Three-seed validation of the retained SCIP champions gives mean shortfalls of **0.199%**, **0.393%**, and **0.464%** at `n=50`, `n=100`, and `n=250`. Every validation run satisfies the portfolio constraints. The seed-level markers make the observed variability visible instead of reducing each scale to a single run.
+
+### SMAC search dynamics
+
+<p align="center">
+  <img src="figures/smac_tuning_progress.png" width="1100" alt="SMAC trial observations and running-best SCIP incumbent quality across the three larger tuning campaigns.">
+</p>
+
+The running-best line shows how SMAC discovers stronger configurations during the 50- and 100-asset campaigns. At 250 assets, gray crosses identify feasible trials excluded by the historical external accounting threshold; only 4 of 25 trials were scored by SMAC. The subsequent targeted audit did not displace global champion trial 14.
 
 ## Model
 
