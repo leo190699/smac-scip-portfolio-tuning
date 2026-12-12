@@ -1,15 +1,25 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[a4paper,top=25mm,bottom=25mm,left=27mm,right=27mm,headsep=8mm]{geometry}
-\usepackage{fontspec}
-\usepackage{unicode-math}
-\setmainfont{TeX Gyre Pagella}
-\setsansfont{TeX Gyre Heros}[Scale=0.94]
-\setmonofont{DejaVu Sans Mono}[Scale=0.84]
-\setmathfont{TeX Gyre Pagella Math}
-\usepackage{amsmath,amssymb,bm}
+\usepackage{iftex}
+\usepackage{amsmath}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{libertinus}
+\else
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{Libertinus Serif}
+  \setsansfont{Libertinus Sans}[Scale=MatchLowercase]
+  \setmonofont{Libertinus Mono}[Scale=MatchLowercase]
+  \setmathfont{Libertinus Math}
+\fi
+\usepackage{bm}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{graphicx}
+% Explicit final mode prevents Overleaf's fast/draft compiler from replacing
+% publication figures with empty filename boxes.
+\usepackage[final]{graphicx}
 \usepackage{microtype}
 \usepackage{siunitx}
 \usepackage[table]{xcolor}
@@ -27,16 +37,27 @@
 \definecolor{muted}{HTML}{65727E}
 \definecolor{softgray}{HTML}{F2F5F6}
 \definecolor{rulegray}{HTML}{DCE3E8}
-\hypersetup{colorlinks=true,linkcolor=scipteal,citecolor=scipteal,urlcolor=scipteal}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=scipteal,
+  citecolor=scipteal,
+  urlcolor=scipteal,
+  pdftitle={Automated Configuration of SCIP for Cardinality-Constrained Index Tracking},
+  pdfauthor={Leo Linkamto},
+  pdfsubject={SMAC3 configuration of SCIP for cardinality-constrained portfolio optimization}
+}
 \sisetup{round-mode=places,round-precision=4,detect-all}
-\graphicspath{{../figures/}}
-\captionsetup{font=small,labelfont={sf,bf,color=ink},textfont={color=muted},skip=7pt}
+% The first path is used by Overleaf from the repository root; the second is
+% used by the local Makefile and GitHub Actions from inside paper/.
+\graphicspath{{figures/}{../figures/}}
+\captionsetup{font=small,labelfont={sf,bf,color=ink},textfont={color=ink},skip=7pt}
 \titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\thesection}{0.7em}{}[\vspace{2pt}\color{scipteal}\titlerule]
 \titleformat{\subsection}{\sffamily\large\bfseries\color{scipteal}}{\thesubsection}{0.65em}{}
 \titlespacing*{\section}{0pt}{22pt}{10pt}
 \titlespacing*{\subsection}{0pt}{16pt}{6pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.5pt plus 1pt minus 1pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\linespread{1.035}
 \setlist{nosep,leftmargin=1.5em,topsep=5pt}
 \clubpenalty=10000
 \widowpenalty=10000
@@ -59,13 +80,14 @@
 \begin{document}
 \begin{titlepage}
 \thispagestyle{empty}
-\noindent{\sffamily\small\bfseries\color{scipteal}RESEARCH REPORT}\hfill
+\noindent{\sffamily\small\bfseries\color{scipteal}RESEARCH ARTICLE}\hfill
 {\sffamily\small\color{muted}JULY 2026}
 
 \vspace{16mm}
-{\sffamily\bfseries\fontsize{30}{34}\selectfont\color{ink}
-Automated Configuration of SCIP for\par
-Cardinality-Constrained Index Tracking\par}
+{\sffamily\bfseries\fontsize{27}{31}\selectfont\color{ink}
+Automated Configuration of SCIP\par
+for Cardinality-Constrained\par
+Index Tracking\par}
 
 \vspace{6mm}
 {\sffamily\fontsize{14}{19}\selectfont\color{muted}
@@ -76,7 +98,7 @@ A reproducible SMAC3 study of fixed-budget MIQP incumbent quality}
 
 \vspace{6mm}
 {\sffamily\bfseries Leo Linkamto}\hfill
-{\sffamily\color{muted}Python 3.11 · CVXPY · SCIP · SMAC3}
+{\sffamily\color{muted}Python 3.11 \textperiodcentered{} CVXPY \textperiodcentered{} SCIP \textperiodcentered{} SMAC3}
 
 \vspace{16mm}
 {\sffamily\large\bfseries\color{ink}Abstract}
@@ -250,9 +272,9 @@ $n$ & $K$ & Solver & Status & Time (s) & Objective & Shortfall (\%)\\
 \rowcolors{2}{}{}
 \end{table*}
 
-\begin{figure}[ht]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{equal_budget_shortfall.pdf}
+\includegraphics[width=0.96\linewidth]{equal_budget_shortfall.pdf}
 \caption{Incumbent shortfall at the three scales where optimality is not proved. The connector length shows how much of MOSEK's quality gap is closed by tuned SCIP.}
 \label{fig:quality}
 \end{figure}
@@ -280,9 +302,9 @@ $n$ & Source trial & Feasible rate & Mean time (s) & Mean shortfall (\%) & Worst
 \rowcolors{2}{}{}
 \end{table}
 
-\begin{figure}[ht]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{scip_seed_robustness.pdf}
+\includegraphics[width=0.96\linewidth]{scip_seed_robustness.pdf}
 \caption{Seed-level SCIP champion shortfalls. Shapes distinguish random seeds; diamonds mark the mean and vertical ranges show observed spread.}
 \label{fig:robustness}
 \end{figure}
@@ -291,12 +313,12 @@ $n$ & Source trial & Feasible rate & Mean time (s) & Mean shortfall (\%) & Worst
 All nine champion validation runs are feasible. The mean shortfall remains below \SI{0.5}{\percent} at every scale, and the worst observed shortfall remains below \SI{0.7}{\percent}. The median seed used in Table~\ref{tab:benchmark} should nevertheless not be interpreted as a deterministic guarantee.
 
 \subsection{Tuning trajectory and full-scale censoring}
-\begin{figure*}[ht]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{smac_tuning_progress.pdf}
 \caption{Observed trial shortfalls and running best values. Gray crosses at $n=250$ were marked unscorable by the historical external accounting rule.}
 \label{fig:tuning}
-\end{figure*}
+\end{figure}
 \FloatBarrier
 
 At 50 and 100 assets, every completed tuning trial is scored. At 250 assets, however, the historical implementation used a \SI{0.25}{s} bookkeeping grace around a \SI{120}{s} SCIP limit. Many CVXPY calls completed at roughly 120.3--120.5 seconds and were assigned the crash cost despite returning feasible incumbents. Consequently only 4 of 25 trials influenced SMAC's model. This is a tuning-quality defect, not a failure of the final validation protocol.
@@ -333,5 +355,7 @@ SMAC3 successfully identifies SCIP configurations that improve fixed-budget incu
 The repository contains the final notebook, reusable Python package, frozen raw artifacts, processed tables, figure-generation script, tests, and this LaTeX source. The source workbook and solver licenses are not redistributed. The recorded software environment uses Python 3.11.11, CVXPY 1.7.2, SMAC 2.4.0, ConfigSpace 1.2.0, PySCIPOpt 6.2.1, and Gurobi 12.0.2.
 
 \bibliographystyle{plainnat}
-\bibliography{references}
+\IfFileExists{paper/references.bib}
+  {\bibliography{paper/references}}
+  {\bibliography{references}}
 \end{document}
