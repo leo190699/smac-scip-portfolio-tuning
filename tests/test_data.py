@@ -1,6 +1,6 @@
 import numpy as np
 
-from investsuite_smac.data import coefficients_from_returns
+from smac_scip_portfolio.data import coefficients_from_returns
 
 
 def test_quadratic_matrix_is_positive_semidefinite():

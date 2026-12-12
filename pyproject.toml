@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "investsuite-smac"
+name = "smac-scip-portfolio"
 version = "1.0.0"
 description = "SMAC3 tuning of SCIP for cardinality-constrained index tracking"
 readme = "README.md"

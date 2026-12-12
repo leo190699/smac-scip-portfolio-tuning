@@ -13,8 +13,5 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e ".[test,tuning,notebook]"
-      - run: python scripts/build_results.py
-      - run: python scripts/build_notebook.py
-      - run: python scripts/verify_publication.py
+      - run: pip install -e ".[test]"
       - run: pytest

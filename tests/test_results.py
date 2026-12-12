@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from investsuite_smac.results import assert_benchmark_consistency, load_published_results
-from investsuite_smac.tuning import relative_shortfall
+from smac_scip_portfolio.results import assert_benchmark_consistency, load_published_results
+from smac_scip_portfolio.tuning import relative_shortfall
 
 
 ROOT = Path(__file__).resolve().parents[1]

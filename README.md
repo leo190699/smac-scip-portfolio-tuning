@@ -61,7 +61,7 @@ where `Q = Cov(R)` and `q = -2 Cov(R, r_b)`. Since `Q` is positive semidefinite,
 | Path | Purpose |
 |---|---|
 | [`notebooks/scip_smac_portfolio_tuning.ipynb`](notebooks/scip_smac_portfolio_tuning.ipynb) | Final English notebook and executable study |
-| [`src/investsuite_smac`](src/investsuite_smac) | Reusable data, model, tuning, and validation code |
+| [`src/smac_scip_portfolio`](src/smac_scip_portfolio) | Reusable data, model, tuning, and validation code |
 | [`results/raw`](results/raw) | Frozen CSV/JSON artifacts from the completed runs |
 | [`results/processed`](results/processed) | Consolidated publication tables and champion configurations |
 | [`figures`](figures) | Reproducible PNG and PDF figures |
@@ -78,10 +78,9 @@ conda activate smac-scip-portfolio
 pip install -e .
 ```
 
-Regenerate the published tables and figures without solving any MIQPs:
+Check the reusable code against the frozen publication artifacts:
 
 ```bash
-python scripts/build_results.py
 pytest
 ```
 

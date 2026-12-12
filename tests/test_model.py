@@ -1,6 +1,6 @@
 import numpy as np
 
-from investsuite_smac.model import build_problem, quadratic_objective, solution_diagnostics
+from smac_scip_portfolio.model import build_problem, quadratic_objective, solution_diagnostics
 
 
 def test_problem_shape_and_constraints():
