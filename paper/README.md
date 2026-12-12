@@ -1,7 +1,7 @@
 # Paper Build
 
-`main.tex` is the canonical research manuscript. It uses XeLaTeX, TeX Gyre
-Pagella for body text, TeX Gyre Heros for headings, and vector PDF figures.
+`main.tex` is the canonical research manuscript. It uses XeLaTeX, Libertinus
+Serif for body text, Libertinus Sans for headings, and vector PDF figures.
 Build it with:
 
 ```bash

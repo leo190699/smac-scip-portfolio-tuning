@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite the software and accompanying report."
 title: "SMAC3-Tuned SCIP for Cardinality-Constrained Index Tracking"
 type: software
+repository-code: https://github.com/leo190699/smac-scip-portfolio-tuning
 version: 1.0.0
 date-released: 2026-07-11
 authors:

@@ -1,17 +1,17 @@
+PYTHON ?= python
 .PHONY: results test notebook paper clean
 
 results:
-	python scripts/build_results.py
+	$(PYTHON) -m pytest -q tests/test_results.py
 
 test:
-	python scripts/verify_publication.py
-	pytest
+	$(PYTHON) -m pytest
 
 notebook:
-	python scripts/build_notebook.py
+	$(PYTHON) -m jupyter lab notebooks/scip_smac_portfolio_tuning.ipynb
 
 paper:
 	cd paper && latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 clean:
-	cd paper && latexmk -C || true
+	cd paper && latexmk -C

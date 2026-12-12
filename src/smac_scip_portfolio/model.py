@@ -43,23 +43,45 @@ def solution_diagnostics(
         return {"constraints_ok": False}
     weights = np.asarray(weights, dtype=float).reshape(-1)
     selected = np.asarray(selected, dtype=float).reshape(-1)
+    if (
+        weights.size != np.size(q_vector)
+        or selected.size != weights.size
+        or not np.isfinite(weights).all()
+        or not np.isfinite(selected).all()
+        or not np.isfinite(feasibility_tolerance)
+        or feasibility_tolerance <= 0
+    ):
+        return {"constraints_ok": False}
     tolerance = max(1e-6, 5.0 * float(feasibility_tolerance))
     result = {
         "objective": quadratic_objective(q_matrix, q_vector, weights),
         "active_assets": int(np.count_nonzero(np.abs(weights) > tolerance)),
+        "max_binary_violation": float(np.max(np.minimum(np.abs(selected), np.abs(1 - selected)))),
         "binary_selected": int(np.count_nonzero(selected > 0.5)),
         "sum_weights": float(weights.sum()),
         "min_weight": float(weights.min()),
         "max_link_violation": float(np.max(weights - selected)),
     }
     result["constraints_ok"] = bool(
-        result["active_assets"] <= cardinality
+        np.isfinite(result["objective"])
+        and result["max_binary_violation"] <= tolerance
+        and abs(selected.sum() - cardinality) <= tolerance
+        and result["active_assets"] <= cardinality
         and result["binary_selected"] == cardinality
         and abs(result["sum_weights"] - 1.0) <= tolerance
         and result["min_weight"] >= -tolerance
         and result["max_link_violation"] <= tolerance
     )
     return result
+
+
+def valid_incumbent(result: Mapping[str, Any]) -> bool:
+    """Require a usable solver status, checked constraints and a finite objective."""
+    return bool(
+        result.get("status") in FEASIBLE_STATUSES
+        and result.get("constraints_ok", False)
+        and np.isfinite(_safe_float(result.get("objective")))
+    )
 
 
 def _safe_float(value: Any) -> float:
@@ -100,6 +122,8 @@ def solve_portfolio(
     random_seed: int = 0,
 ) -> dict[str, Any]:
     """Solve once and return recomputed objective, feasibility, and native progress."""
+    if not np.isfinite(time_limit) or time_limit <= 0:
+        raise ValueError("time_limit must be positive and finite.")
     problem, weights, selected = build_problem(q_matrix, q_vector, cardinality)
     kwargs: dict[str, Any] = {"solver": solver, "verbose": False}
     if solver == cp.SCIP:
@@ -114,7 +138,12 @@ def solve_portfolio(
     elif solver == cp.MOSEK:
         kwargs["mosek_params"] = {"MSK_DPAR_OPTIMIZER_MAX_TIME": float(time_limit)}
 
-    result: dict[str, Any] = {"solver": str(solver), "status": "solver_failed"}
+    result: dict[str, Any] = {
+        "solver": str(solver),
+        "status": "solver_failed",
+        "constraints_ok": False,
+        "objective": None,
+    }
     started = time.perf_counter()
     try:
         problem.solve(**kwargs)
@@ -138,8 +167,10 @@ def solve_portfolio(
 def financial_metrics(
     asset_returns: np.ndarray, benchmark_returns: np.ndarray, weights: np.ndarray
 ) -> dict[str, float]:
-    portfolio = np.asarray(asset_returns) @ np.asarray(weights)
+    portfolio = np.asarray(asset_returns) @ np.asarray(weights).reshape(-1)
     benchmark = np.asarray(benchmark_returns).reshape(-1)
+    if portfolio.shape != benchmark.shape or portfolio.size < 2:
+        raise ValueError("Expected at least two matched observations.")
     tracking = portfolio - benchmark
     return {
         "expected_return": float(np.mean(portfolio)),

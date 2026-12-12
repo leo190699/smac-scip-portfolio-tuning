@@ -84,13 +84,15 @@ Check the reusable code against the frozen publication artifacts:
 pytest
 ```
 
+The lightweight alternative is `python -m pip install -e ".[test,notebook]"`. Run `make results` to check the published tables or `make test` for the full suite. Installing `.[test,tuning]` also enables a three-trial SMAC/SCIP integration test on synthetic data.
+
 Open the notebook:
 
 ```bash
 jupyter lab notebooks/scip_smac_portfolio_tuning.ipynb
 ```
 
-The notebook defaults to `RUN_SMAC_TUNING = False` and `RUN_MULTI_SEED_VALIDATION = False`. Change these only when the required solvers and licenses are available.
+The notebook defaults to `RUN_SMAC_TUNING = False` and `RUN_MULTI_SEED_VALIDATION = False`. Fresh tuning needs a valid reference incumbent. Frozen multi-seed configurations are available for the intermediate, scale100 and full profiles. Failed runs count toward the total, while objective summaries only use feasible incumbents. Published results remain unchanged.
 
 ## Data
 
@@ -117,7 +119,7 @@ The target ranks feasible incumbents primarily by relative objective shortfall a
 
 ## Citation
 
-Use [`CITATION.cff`](CITATION.cff). Add the public repository URL and release DOI after the GitHub repository and archival release exist.
+Use [`CITATION.cff`](CITATION.cff) and include the commit identifier for the version used.
 
 ## License
 

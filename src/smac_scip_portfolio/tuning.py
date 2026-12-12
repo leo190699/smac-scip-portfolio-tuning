@@ -12,11 +12,13 @@ import numpy as np
 import pandas as pd
 
 from .configspace import build_configspace, normalize_configuration
-from .model import FEASIBLE_STATUSES, solve_portfolio
+from .model import solve_portfolio, valid_incumbent
 
 
 def relative_shortfall(objective: float, reference: float) -> float:
     """Non-negative incumbent shortfall for a minimization problem."""
+    if not np.isfinite(objective) or not np.isfinite(reference):
+        raise ValueError("Both objectives must be finite.")
     return max(0.0, float(objective - reference)) / max(abs(float(reference)), 1e-12)
 
 
@@ -36,6 +38,12 @@ class FixedBudgetTarget:
     accounting_grace_s: float = 2.0
     records: list[dict[str, Any]] = field(default_factory=list)
 
+    def __post_init__(self):
+        if not np.isfinite(self.reference_objective):
+            raise ValueError("A finite reference objective is required.")
+        if not np.isfinite(self.time_limit_s) or self.time_limit_s <= 0:
+            raise ValueError("The time budget must be positive and finite.")
+
     def __call__(self, configuration, seed: int = 0) -> float:
         parameters = normalize_configuration(dict(configuration))
         result = solve_portfolio(
@@ -47,11 +55,7 @@ class FixedBudgetTarget:
             parameters,
             random_seed=seed,
         )
-        feasible = bool(
-            result.get("status") in FEASIBLE_STATUSES
-            and result.get("constraints_ok")
-            and result.get("objective") is not None
-        )
+        feasible = valid_incumbent(result)
         within_budget = result["solve_time_s"] <= self.time_limit_s + self.accounting_grace_s
         shortfall = (
             relative_shortfall(result["objective"], self.reference_objective)
@@ -106,7 +110,9 @@ def run_smac(
         output_directory=Path(output_directory),
         seed=seed,
     )
-    additional = [Configuration(space, values=dict(config)) for config in initial_configurations or []]
+    additional = [
+        Configuration(space, values=dict(config)) for config in initial_configurations or []
+    ]
     initial_design = None
     if additional:
         initial_design = HyperparameterOptimizationFacade.get_initial_design(
@@ -114,7 +120,8 @@ def run_smac(
         )
     smac = HyperparameterOptimizationFacade(
         scenario=scenario,
-        target_function=target,
+        # SMAC 2.4 inspects the callable's __code__ when creating run metadata.
+        target_function=target.__call__,
         initial_design=initial_design,
         overwrite=True,
     )

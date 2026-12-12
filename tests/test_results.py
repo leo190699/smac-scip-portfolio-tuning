@@ -27,3 +27,11 @@ def test_scip_beats_mosek_on_large_instance_quality():
 def test_relative_shortfall_is_one_sided():
     assert relative_shortfall(-11.0, -10.0) == 0.0
     assert relative_shortfall(-9.0, -10.0) == 0.1
+
+
+def test_published_results_reject_changed_shortfall():
+    import pytest
+    benchmark, _ = load_published_results(ROOT)
+    benchmark.loc[1, "relative_shortfall_vs_gurobi"] = 0.25
+    with pytest.raises(ValueError, match="shortfalls"):
+        assert_benchmark_consistency(benchmark)
