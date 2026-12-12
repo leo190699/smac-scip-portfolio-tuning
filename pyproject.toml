@@ -9,7 +9,7 @@ description = "SMAC3 tuning of SCIP for cardinality-constrained index tracking"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
-authors = [{name = "Leo Linkamto"}]
+authors = [{name = "Leolin Kamto"}]
 dependencies = [
   "cvxpy>=1.7,<2",
   "numpy>=2,<3",
